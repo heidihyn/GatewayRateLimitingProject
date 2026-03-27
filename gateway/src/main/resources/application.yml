@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000
+
+gateway:
+  jwt-secret: my-super-secret-key-for-jwt-tokens-that-is-at-least-256-bits-long-enough
+  routes:
+    users:
+      target: http://localhost:8081
+      path-prefix: /api/users
+    products:
+      target: http://localhost:8082
+      path-prefix: /api/products
+    orders:
+      target: http://localhost:8083
+      path-prefix: /api/orders
+  rate-limit:
+    requests-per-minute: 60
+    per-endpoint:
+      /api/orders: 30
+      /api/users: 100
+      /api/products: 80
+  circuit-breaker:
+    failure-threshold: 5
+    cooldown-ms: 30000
+    half-open-max-requests: 3
+
+logging:
+  level:
+    com.gateway: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId}] %logger{36} - %msg%n"
